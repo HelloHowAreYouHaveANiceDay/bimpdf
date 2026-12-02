@@ -54,11 +54,11 @@ test('index.html declares the SVG favicon first-class, with the ICO + 32 px PNG 
   assert.match(h, /<link rel="icon" type="image\/png" href="\/favicon-32\.png" sizes="32x32">/)
 })
 
-test('the header logo (a.bk-logo, first in the nav) is the 32 px master beside the bim·pdf wordmark', () => {
+test('the header logo (a.bk-logo, first in the nav) is the 32 px master beside the bim pdf wordmark', () => {
   const html = text('index.html')
   assert.match(
     html,
-    /<nav class="bk-nav" aria-label="Site">\s*<a class="bk-logo" href="\/"><img src="\/logo\.svg" alt="" width="32" height="32"><span class="bk-wordmark">bim&middot;pdf<\/span><\/a>/,
+    /<nav class="bk-nav" aria-label="Site">\s*<a class="bk-logo" href="\/"><img src="\/logo\.svg" alt="" width="32" height="32"><span class="bk-wordmark">bim pdf<\/span><\/a>/,
   )
   // no page draws the old pixel-art file icon any more
   assert.doesNotMatch(html, /src="\/logo\.png"/)

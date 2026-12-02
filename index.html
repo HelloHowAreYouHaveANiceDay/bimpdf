@@ -48,7 +48,7 @@
       "name": "Is there a free Revit PDF export plugin?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. The bim-pdf Revit add-in is free and needs no account. It adds a bim-pdf ribbon tab with an Export button and writes a normal PDF of your sheets."
+        "text": "Yes. The bim pdf Revit add-in is free and needs no account. It adds a bim-pdf ribbon tab with an Export button and writes a normal PDF of your sheets."
       }
     },
     {
@@ -155,64 +155,66 @@
 
 <header class="bk-masthead">
   <nav class="bk-nav" aria-label="Site">
-    <a class="bk-logo" href="/"><img src="/logo.svg" alt="" width="32" height="32"><span class="bk-wordmark">bim&middot;pdf</span></a>
-    <a href="/spec">Spec</a>
-    <a href="#try">Try it</a>
+    <a class="bk-logo" href="/"><img src="/logo.svg" alt="" width="32" height="32"><span class="bk-wordmark">bim pdf</span></a>
+    <a href="/spec/">Spec</a>
+    <a href="/examples/">Examples</a>
+    <a href="/#try">Download</a>
+    <a href="https://github.com/HelloHowAreYouHaveANiceDay/bimpdf">GitHub</a>
     <a href="https://bimcli.com">bim-cli</a>
   </nav>
 </header>
 
   <section class="hero bk-hero">
-    <img class="logo" src="/logo.svg" alt="bim-pdf -- a PDF that carries bim data">
-    <p class="bk-kicker">open format &middot; bim-pdf v1.0</p>
+    <img class="logo" src="/logo.svg" alt="bim pdf -- a PDF that carries bim data">
+    <p class="bk-kicker">open format &middot; bim pdf 1.14</p>
     <h1>BIM to PDF</h1>
     <p class="bk-mono bk-muted">a standard PDF that keeps the bim data &mdash; bimpdf.com</p>
-    <p class="bk-lead">Exporting a BIM model to PDF normally splits the handoff: the drawing goes in one file and the model data goes somewhere else. bim-pdf keeps both together in a normal PDF that still opens in Acrobat, Bluebeam, or any standard viewer.</p>
+    <p class="bk-lead">Exporting a BIM model to PDF normally splits the handoff: the drawing goes in one file and the model data goes somewhere else. bim pdf keeps both together in a normal PDF that still opens in Acrobat, Bluebeam, or any standard viewer.</p>
     <div class="bk-actions">
       <a class="bk-button bk-button--primary bk-button--lg" href="/downloads/bim-pdf-addin.zip" download data-addin-placement="hero">&#x1F4BE; Download the Revit add-in</a>
-      <a class="bk-button bk-button--lg" href="/spec">Read the spec</a>
+      <a class="bk-button bk-button--lg" href="/spec/">Read the spec</a>
     </div>
     <p class="bk-caption">free download &middot; Revit 2025 / 2026 &middot; 2.3 MB</p>
   </section>
 
   <main>
-  <p>No new container format. No viewer lock-in. The PDF travels as-is, the sidecars stay attached to the drawing revision that produced them, and bim-pdf-aware tools can extract the embedded element data, marks, levels, and IFC subset from that same file.</p>
+  <p>No new container format. No viewer lock-in. The PDF travels as-is, the sidecars stay attached to the drawing revision that produced them, and bim pdf-aware tools can extract the embedded element data, marks, levels, and IFC subset from that same file.</p>
 
   <section id="spec">
   <h2>What BIM to PDF Means</h2>
   <p>BIM models -- whether authored in Revit or described in IFC -- carry rich structured data: element types, dimensions, materials, levels, and relationships between objects. A standard PDF export discards all of that and produces a flat drawing.</p>
   <p>"BIM to PDF" describes the goal of exporting a BIM model into a PDF that retains queryable element data alongside the visible geometry. The result looks identical to any PDF viewer and carries the bim layer as an invisible, additive attachment -- present for tools that know how to read it, harmless to those that do not, and harder to separate from the drawing during handoff.</p>
-  <p>bim-pdf is the open format spec that defines how that bim data is structured, named, and embedded.</p>
+  <p>bim pdf is the open format spec that defines how that bim data is structured, named, and embedded.</p>
   </section>
 
   <h2>Exporting Revit and IFC BIM Data to PDF</h2>
-  <p>Revit's built-in PDF export produces a flat drawing with no element data. The bim-pdf Revit add-in fills that gap: it exports a normal Revit sheet to PDF while attaching bim elements -- walls, columns, doors, slabs, and more -- as structured JSON sidecars in the same file.</p>
+  <p>Revit's built-in PDF export produces a flat drawing with no element data. The bim pdf Revit add-in fills that gap: it exports a normal Revit sheet to PDF while attaching bim elements -- walls, columns, doors, slabs, and more -- as structured JSON sidecars in the same file.</p>
   <p>Each element carries its class (from the v1.0 registry), label, level, and mark. A spatial overlay (marks.json) links every element to its bounding box on the sheet, so downstream tools can query "which wall is at this location" without re-parsing geometry after they extract the sidecars.</p>
   <p>IFC models map to the same element-class registry. The optional ifc-subset.json sidecar carries raw IFC entity data alongside the normalized elements.json anchor, enabling cross-tool interoperability without requiring a separate file format or container.</p>
   <h3>bim revit export PDF with data</h3>
-  <p>The <code>bim revit export</code> command (and the matching Revit add-in button) produces a bim-pdf in one step: a compliant PDF sheet with up to six bim sidecars embedded -- elements, marks, scales, levels, title block, and IFC subset.</p>
+  <p>The <code>bim revit export</code> command (and the matching Revit add-in button) produces a bim pdf in one step: a compliant PDF sheet with up to six bim sidecars embedded -- elements, marks, scales, levels, title block, and IFC subset.</p>
 
   <h2>Embedded bim Metadata and IFC Elements in PDF</h2>
-  <p>PDF supports file attachments through its standard EmbeddedFiles mechanism -- no new container. bim-pdf also uses native PDF constructs (associated files, an XMP label, PageLabels, outlines), as the specification (see Spec in the nav) describes. It uses this to embed JSON sidecars alongside the page geometry.</p>
+  <p>PDF supports file attachments through its standard EmbeddedFiles mechanism -- no new container. bim pdf also uses native PDF constructs (associated files, an XMP label, PageLabels, outlines), as the specification (see Spec in the nav) describes. It uses this to embed JSON sidecars alongside the page geometry.</p>
   <p>The anchor is always elements.json: a list of every bim element with its class, label, and provenance. Additional sidecars are optional and additive -- marks link elements to page positions, scales calibrate real-world dimensions, levels define building floors, and ifc-subset carries IFC entity data for cross-tool use.</p>
-  <p>Any PDF library that supports EmbeddedFile streams can read or write a bim-pdf. No proprietary parser, no SDK, no account required.</p>
-  <h3>Open bim-pdf format</h3>
-  <p>The bim-pdf spec is public and unencumbered. Any tool can produce or consume it: read the spec, embed the sidecars, and it works. The element-class registry (v1.0) is stable; new sidecars are additive and do not break existing readers.</p>
+  <p>Any PDF library that supports EmbeddedFile streams can read or write a bim pdf. No proprietary parser, no SDK, no account required.</p>
+  <h3>Open bim pdf format</h3>
+  <p>The bim pdf spec is public and unencumbered. Any tool can produce or consume it: read the spec, embed the sidecars, and it works. The element-class registry (v1.0) is stable; new sidecars are additive and do not break existing readers.</p>
 
   <h2>Vendor-Neutral BIM Interchange Format</h2>
-  <p>A bim-pdf file is a handoff artifact, not a proprietary export. It opens in any compliant PDF reader without plugins. The bim data layer is additive -- removing the attachments leaves a valid, complete PDF. No viewer lock-in, no cloud round-trip, no license check.</p>
+  <p>A bim pdf file is a handoff artifact, not a proprietary export. It opens in any compliant PDF reader without plugins. The bim data layer is additive -- removing the attachments leaves a valid, complete PDF. No viewer lock-in, no cloud round-trip, no license check.</p>
   <p>Because the format builds on standard PDF EmbeddedFiles, it is implementation-neutral: Python, JavaScript, C#, or any language with a PDF library can produce or consume it. The JSON schemas are open, the class registry is versioned and stable, and the format carries no account or authentication dependency.</p>
-  <p>This makes bim-pdf viable as a neutral interchange format between Revit, IFC, and downstream AEC workflows -- a PDF that travels like a PDF but carries bim data wherever it goes.</p>
+  <p>This makes bim pdf viable as a neutral interchange format between Revit, IFC, and downstream AEC workflows -- a PDF that travels like a PDF but carries bim data wherever it goes.</p>
   <p>The main benefit is operational: one file travels, the sidecars stay bound to the PDF revision that generated them, and recipients do not need a parallel file-sharing convention just to keep drawing and data in sync.</p>
 
   <section id="try" class="bk-cards">
   <article class="plugin">
-    <img src="/logo.svg" alt="bim-pdf Revit add-in icon">
+    <img src="/logo.svg" alt="bim pdf Revit add-in icon">
     <div>
       <h2>Try it: free Revit add-in</h2>
-      <p>See bim-pdf on your own model. The <strong>bim-pdf Revit add-in</strong> adds a <strong>bim-pdf</strong> ribbon tab with an <em>Export</em> button and a live sheet preview &mdash; it writes a normal PDF of your sheets with the bim data sidecars attached: elements, marks, scales, levels and title-block metadata (the v1.0 format below), plus printed schedules as data and &mdash; on any sheet carrying a 3D view &mdash; a live glTF model embedded alongside the flat drawing. Free to use, for <strong>Revit 2025 and 2026</strong>.</p>
+      <p>See bim pdf on your own model. The <strong>bim pdf Revit add-in</strong> adds a <strong>bim-pdf</strong> ribbon tab with an <em>Export</em> button and a live sheet preview &mdash; it writes a normal PDF of your sheets with the bim data sidecars attached: elements, marks, scales, levels and title-block metadata (the v1.0 format below), plus printed schedules as data and &mdash; on any sheet carrying a 3D view &mdash; a live glTF model embedded alongside the flat drawing. Free to use, for <strong>Revit 2025 and 2026</strong>.</p>
       <a class="bk-button bk-button--primary bk-button--lg" href="/downloads/bim-pdf-addin.zip" download data-addin-placement="try">&#x1F4BE; Download for Revit 2025 / 2026</a>
-      <p class="bk-caption">Unzip, run <code>Install.ps1</code>, restart Revit, then open the <strong>bim-pdf</strong> ribbon tab and click <strong>Export</strong>. The result opens in any PDF viewer &mdash; and lights up element-by-element in a bim-pdf-aware viewer.</p>
+      <p class="bk-caption">Unzip, run <code>Install.ps1</code>, restart Revit, then open the <strong>bim-pdf</strong> ribbon tab and click <strong>Export</strong>. The result opens in any PDF viewer &mdash; and lights up element-by-element in a bim pdf-aware viewer.</p>
     </div>
   </article>
   </section>
@@ -220,7 +222,7 @@
   <section id="revit-pdf-export-faq">
   <h2>Revit PDF export: questions</h2>
   <h3>Is there a free Revit PDF export plugin?</h3>
-  <p>Yes. The bim-pdf Revit add-in is free and needs no account. It adds a bim-pdf ribbon tab with an Export button and writes a normal PDF of your sheets.</p>
+  <p>Yes. The bim pdf Revit add-in is free and needs no account. It adds a bim-pdf ribbon tab with an Export button and writes a normal PDF of your sheets.</p>
   <h3>Which Revit versions does the PDF export add-in support?</h3>
   <p>Revit 2025 and 2026 only. Revit 2021, 2022, 2023 and 2024 are not supported.</p>
   <h3>How do I export Revit sheets to PDF without a printer prompt?</h3>
@@ -286,7 +288,7 @@
   </div>
 
   <h2>How to Implement</h2>
-  <p>To produce a bim-pdf, embed sidecars as standard PDF file attachments using the PDF <code>EmbeddedFiles</code> names tree. Any PDF library that supports <code>/EmbeddedFile</code> streams works.</p>
+  <p>To produce a bim pdf, embed sidecars as standard PDF file attachments using the PDF <code>EmbeddedFiles</code> names tree. Any PDF library that supports <code>/EmbeddedFile</code> streams works.</p>
   <pre><code>// Minimal elements.json
 {
   "bim-pdf": "1.0",
@@ -308,19 +310,19 @@
 }</code></pre>
   <p>Embed the JSON as a file attachment named exactly <code>elements.json</code>. Add additional sidecar files as needed. The attachment name is the sidecar identifier &mdash; do not rename.</p>
   <p>When you need agent-facing authority guidance alongside the sidecars, embed a Markdown attachment named exactly <code>README-agent.md</code>. Producers SHOULD use that reserved filename for notes such as "printed sheets are contractually authoritative" so attachment-listing consumers can recognize and prioritize it consistently.</p>
-  <p>To read a bim-pdf, walk the <code>EmbeddedFiles</code> names tree (flat or <code>/Kids</code>) and ignore names you do not know. Detect the format by the XMP label and associated-file markers first, and by the <code>elements.json</code> name last; see the Spec page.</p>
+  <p>To read a bim pdf, walk the <code>EmbeddedFiles</code> names tree (flat or <code>/Kids</code>) and ignore names you do not know. Detect the format by the XMP label and associated-file markers first, and by the <code>elements.json</code> name last; see the Spec page.</p>
 
   <h2>Consumers</h2>
-  <p>Tools in the bim-cli ecosystem produce and consume bim-pdf files:</p>
+  <p>Tools in the bim-cli ecosystem produce and consume bim pdf files:</p>
   <div class="bk-table-wrap" role="region" aria-label="Consumers" tabindex="0">
   <table>
   <thead><tr><th>Tool</th><th>Description</th></tr></thead>
   <tbody>
-  <tr><td><code>bim revit export</code></td><td>Export a Revit sheet to bim-pdf &mdash; produces a PDF with 6 bim sidecars embedded</td></tr>
+  <tr><td><code>bim revit export</code></td><td>Export a Revit sheet to bim pdf &mdash; produces a PDF with 6 bim sidecars embedded</td></tr>
   <tr><td><code>bim pdf pack</code></td><td>Embed sidecar JSON files into an existing PDF</td></tr>
-  <tr><td><code>bim pdf extract</code></td><td>Extract sidecar JSON files from a bim-pdf</td></tr>
+  <tr><td><code>bim pdf extract</code></td><td>Extract sidecar JSON files from a bim pdf</td></tr>
   <tr><td><code>bim pdf list</code></td><td>List embedded attachments in a PDF</td></tr>
-  <tr><td><code>bim pdf validate</code></td><td>Validate a bim-pdf: schema correctness, cross-references, class registry</td></tr>
+  <tr><td><code>bim pdf validate</code></td><td>Validate a bim pdf: schema correctness, cross-references, class registry</td></tr>
   <tr><td><code>bim pdfv open</code></td><td>Open in pdfv viewer: bim element overlay, element panel, marks filtered by class</td></tr>
   </tbody>
   </table>
@@ -341,15 +343,18 @@
   </main>
 
 <footer class="bk-footer">
-  <p><img class="foot-logo" src="/favicon.svg" alt="">bim&middot;pdf &mdash; an open format for AEC PDF data</p>
+  <p><img class="foot-logo" src="/favicon.svg" alt="">bim pdf &mdash; an open format for AEC PDF data</p>
   <nav class="bk-linkrow" aria-label="Footer">
+    <a href="/spec/">Spec</a>
+    <a href="/examples/">Examples</a>
+    <a href="https://github.com/HelloHowAreYouHaveANiceDay/bimpdf">GitHub</a>
     <a href="https://bimcli.com">bim-cli</a>
     <a href="/downloads/bim-pdf-addin.zip" download data-addin-placement="footer">Revit add-in</a>
   </nav>
 </footer>
 
 <script>
-  // Core action (analytics.plan.json): the visitor downloads the free Revit add-in that writes bim-pdf.
+  // Core action (analytics.plan.json): the visitor downloads the free Revit add-in that writes bim pdf.
   // GA4 `addin_downloaded` with one enum param, placement = hero | try | footer. No PII.
   document.querySelectorAll('a[data-addin-placement]').forEach(function (a) {
     a.addEventListener('click', function () {
