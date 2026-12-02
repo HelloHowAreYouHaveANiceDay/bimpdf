@@ -38,6 +38,70 @@
   "about": "An open, additive format for keeping bim sidecars attached to a standard PDF so the drawing and data travel together."
 }
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is there a free Revit PDF export plugin?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. The bim-pdf Revit add-in is free and needs no account. It adds a bim-pdf ribbon tab with an Export button and writes a normal PDF of your sheets."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which Revit versions does the PDF export add-in support?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Revit 2025 and 2026 only. Revit 2021, 2022, 2023 and 2024 are not supported."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I export Revit sheets to PDF without a printer prompt?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Click Export on the bim-pdf ribbon tab. One dialog shows a live sheet preview, lets you pick sheets or a saved sheet set, and writes either one combined PDF or one PDF per sheet, named by sheet number. It does not use a print driver, so there is no printer prompt to answer."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the add-in warn about slow sheets?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. It warns you about sheets that are slow to export, so you can leave them out or expect a longer run. It drives Revit's own PDF exporter, so it does not change how Revit renders sheets, fonts or file size."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I export Revit to PDF without opening the model?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Revit must be open with the project loaded, because the add-in runs inside Revit and uses its exporter."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I export a PDF from Revit without grid lines or level marks?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Use Revit's standard view visibility settings before you export. In the view, open Visibility/Graphics (VV), go to the Annotation Categories tab and clear Grids and Levels, or hide them in the view template. The export follows what the sheet shows."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What opens the exported PDF?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Any PDF viewer, including Acrobat and Bluebeam. The bim data sidecars ride along inside the file and do not change how it displays."
+      }
+    }
+  ]
+}
+</script>
 <link rel="stylesheet" href="/kit/tokens.css">
 <link rel="stylesheet" href="/kit/spot.css">
 <link rel="stylesheet" href="/kit/base.css">
@@ -151,6 +215,24 @@
       <p class="bk-caption">Unzip, run <code>Install.ps1</code>, restart Revit, then open the <strong>bim-pdf</strong> ribbon tab and click <strong>Export</strong>. The result opens in any PDF viewer &mdash; and lights up element-by-element in a bim-pdf-aware viewer.</p>
     </div>
   </article>
+  </section>
+
+  <section id="revit-pdf-export-faq">
+  <h2>Revit PDF export: questions</h2>
+  <h3>Is there a free Revit PDF export plugin?</h3>
+  <p>Yes. The bim-pdf Revit add-in is free and needs no account. It adds a bim-pdf ribbon tab with an Export button and writes a normal PDF of your sheets.</p>
+  <h3>Which Revit versions does the PDF export add-in support?</h3>
+  <p>Revit 2025 and 2026 only. Revit 2021, 2022, 2023 and 2024 are not supported.</p>
+  <h3>How do I export Revit sheets to PDF without a printer prompt?</h3>
+  <p>Click Export on the bim-pdf ribbon tab. One dialog shows a live sheet preview, lets you pick sheets or a saved sheet set, and writes either one combined PDF or one PDF per sheet, named by sheet number. It does not use a print driver, so there is no printer prompt to answer.</p>
+  <h3>Does the add-in warn about slow sheets?</h3>
+  <p>Yes. It warns you about sheets that are slow to export, so you can leave them out or expect a longer run. It drives Revit's own PDF exporter, so it does not change how Revit renders sheets, fonts or file size.</p>
+  <h3>Can I export Revit to PDF without opening the model?</h3>
+  <p>No. Revit must be open with the project loaded, because the add-in runs inside Revit and uses its exporter.</p>
+  <h3>How do I export a PDF from Revit without grid lines or level marks?</h3>
+  <p>Use Revit's standard view visibility settings before you export. In the view, open Visibility/Graphics (VV), go to the Annotation Categories tab and clear Grids and Levels, or hide them in the view template. The export follows what the sheet shows.</p>
+  <h3>What opens the exported PDF?</h3>
+  <p>Any PDF viewer, including Acrobat and Bluebeam. The bim data sidecars ride along inside the file and do not change how it displays.</p>
   </section>
 
   <h2>Element Classes</h2>
