@@ -1,0 +1,67 @@
+{
+  "schema": "ci-record/1",
+  "key": "26756076de976bc2548bbd9057d336ea6c92e3a4a9dd6d53119816458ba84c32",
+  "tree": "3c2723e2b04ff34593a1bc40c6da199bdba1b5e9",
+  "commit": "da48ffb583700334afc1451cf47b0f8ed5e14df5",
+  "base": "c4df40330a0af1d62198899f935cc9669e8928a8",
+  "ci_local_version": "1.7.0",
+  "toolchain": {
+    "os": "windows",
+    "arch": "x64",
+    "probes": {
+      "node": "24.14.1"
+    }
+  },
+  "manifest_sha256": "98e9097e9835d5df377738cc06f4401c56ee268359adb3223e551c8ca0838dc6",
+  "os": "windows",
+  "host": "DESKTOP-E3QEBQB",
+  "signer": "hermes@win1",
+  "created": "2026-12-02T22:00:42Z",
+  "outcome": "pass",
+  "reason": null,
+  "suites": [
+    {
+      "id": "install",
+      "required": true,
+      "status": "passed",
+      "duration_s": 4.7,
+      "log_sha256": "450420c620a27292dde3bb37819e624513ef97b6e99f5a493ecc8068514684f9"
+    },
+    {
+      "id": "standards",
+      "required": true,
+      "status": "passed",
+      "duration_s": 5.2,
+      "log_sha256": "3ede032485c73c9b8b0d5a9ac46095aac98639497bf826014d1b10d8106e3ef6"
+    },
+    {
+      "id": "vendor-sums",
+      "required": true,
+      "status": "passed",
+      "duration_s": 0.1,
+      "log_sha256": "5186d08b346ab0fdd15d8f9f19fe86ab915dc66aed4000842d793efaf1507c73"
+    },
+    {
+      "id": "test",
+      "required": true,
+      "status": "flaky",
+      "duration_s": 2.2,
+      "log_sha256": "2f766803e2de789455a6b89447425a9d69c290158f9f614c1c0201c00b65e5b7",
+      "log_tail": "✔ refuses drawing-sheet.bim.pdf: <bimpdf:formatVersion>1.14< -> <bimpdf:formatVersion>1.13< [4] (1.485ms)\n✔ refuses drawing-sheet.bim.pdf: \"bim-pdf\": \"1.14\" -> \"bim-pdf\": \"1.15\" [6.3] (0.9919ms)\n✔ refuses drawing-sheet.bim.pdf: /NM (a3f0c9d2-1b7e-4c55-9a10-00000000000 -> /Nm (a3f0c9d2-1b7e-4c55-9a10-0 [2] (1.0207ms)\n✔ refuses drawing-sheet.bim.pdf: /P (A-102) -> /P (A-999) [2] (1.1374ms)\n✔ refuses drawing-sheet.bim.pdf: /C 35.277778 /D 1 /FD false >>] /D -> /C 40.000000 /D 1 /FD false >> [2] (1.1961ms)\n✔ refuses drawing-sheet.bim.pdf: /Root 1 0 R -> /Root 1 0 R /Encrypt 9 0 R [1.2] (1.2361ms)\n✔ refuses core-minimal.bim.pdf: %PDF-1.7 -> %PDF-1.4 [1.1] (1.4097ms)\n✔ refuses core-minimal.bim.pdf: \\(https://bimpdf.com/spec\\)) /AFRelation -> \\(https://example.org/\\)) /AFR [3.2] (0.606ms)\n✔ refuses core-minimal.bim.pdf: \"element_id\": \"wall-0001\" -> \"element_id\": 7 [schema] (0.9301ms)\n✔ a drawing file that lacks a drawing construct is refused; a core file need not have it (1.7236ms)\n✔ a plain PDF is not a .bim.pdf (0.2186ms)\n✔ reader: object streams, Flate and /Kids name trees (1.1922ms)\n✔ CLI: exit 0 on the examples, 1 on a broken file, 2 without arguments (225.2791ms)\n﹣ AC10: the archival example passes veraPDF PDF/A-3b (0.0793ms) # veraPDF not installed (CI job `verapdf` runs it)\n✔ our bim names and bim data are lowercase in site copy (8.6953ms)\n✔ plan declares exactly one activate key event sent to GA4 (1.6563ms)\n✔ every add-in download link carries a placement from the plan enum (0.4368ms)\n✔ clicking a download link fires addin_downloaded with its placement (2.729ms)\n✔ no gtag on the page (e.g. blocked) does not throw (0.7282ms)\n✔ RELEASE.json has tag, sha256, bytes (0.8922ms)\n✔ add-in zip matches RELEASE.json (bytes) (0.1592ms)\n✔ add-in zip matches RELEASE.json (sha256) (1.6516ms)\n✖ gen-version writes version.json, copies every core schema and the UI kit (259.606ms)\n✔ favicon.svg is the approved 16 px b1 drawing; logo.svg the approved 32 px master (15.6492ms)\n✔ index.html declares the SVG favicon first-class, with the ICO + 32 px PNG fallbacks (1.5633ms)\n✔ the header logo (a.bk-logo, first in the nav) is the 32 px master beside the bim·pdf wordmark (0.7957ms)\n✔ favicon.ico holds 16 and 32 px images; favicon-32.png is 32 x 32; logo.png is 256 x 256 (1.9309ms)\n✔ index.html: loads the kit (tokens, then base) before the site styles (1.3698ms)\n✔ index.html: body is the kit root in reading density, the reading column (the spot is design/tokens.css, no data-bk-property) (0.4521ms)\n✔ index.html: no raw colour (the spot colour is design/tokens.css) (1.1625ms)\n✔ index.html: every custom property it reads is a kit token (0.3411ms)\n✔ index.html: the spot colour never colours text (0.2428ms)\n✔ index.html: every link is a kit tap target or a kit button (no inline text link, no site nav link) (0.5368ms)\n✔ index.html: the site writes no kit-owned look -- no --ui-* token, no bare-element or kit-class rule (0.8668ms)\n✔ index.html: every bk- class it uses exists in the kit (0.8618ms)\n✔ 404.html: loads the kit (tokens, then base) before the site styles (0.1284ms)\n✔ 404.html: body is the kit root in reading density, the reading column (the spot is design/tokens.css, no data-bk-property) (0.1776ms)\n✔ 404.html: no raw colour (the spot colour is design/tokens.css) (0.1376ms)\n✔ 404.html: every custom property it reads is a kit token (0.0985ms)\n✔ 404.html: the spot colour never colours text (0.0696ms)\n✔ 404.html: every link is a kit tap target or a kit button (no inline text link, no site nav link) (0.0796ms)\n✔ 404.html: the site writes no kit-owned look -- no --ui-* token, no bare-element or kit-class rule (0.122ms)\n✔ 404.html: every bk- class it uses exists in the kit (0.2649ms)\n✔ design/tokens.css owns the bimpdf spot: light, OS dark and forced dark, and nothing else (0.7278ms)\n✔ index.html: one-row masthead -- the logo link is the first child of the kit nav (kit 0.4.1), no site brand rule (0.6229ms)\n✔ index.html: every wide-table scroller is the kit wrapper, focusable and named (role=region, aria-label, tabindex=0) (0.6369ms)\n✔ /spec is generated from vendor/core: version, schema links, sidecar table (235.8205ms)\n✔ mdToHtml escapes html and renders tables and lists (0.7674ms)\n✔ /ns/1/ and /ns/1.0/ pages exist and name their namespace (0.4008ms)\n✔ llms.txt and index.html: current version, /spec link, no stale claims (1.1308ms)\n✔ licence files are present (0.4849ms)\n✔ vendor/ matches vendor/SHA256SUMS byte for byte (16.4547ms)\n✔ vendor/core records its upstream commit (0.731ms)\nℹ tests 58\nℹ suites 0\nℹ pass 56\nℹ fail 1\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 596.4502\n\n✖ failing tests:\n\ntest at gen-version.test.mjs:17:1\n✖ gen-version writes version.json, copies every core schema and the UI kit (259.606ms)\n  Error: ENOTEMPTY, Directory not empty: \\\\?\\C:\\Users\\TLDR\\AppData\\Local\\Temp\\ci-wt-I5eif1\\wt\\schema '\\\\?\\C:\\Users\\TLDR\\AppData\\Local\\Temp\\ci-wt-I5eif1\\wt\\schema'\n      at rmSync (node:fs:1221:18)\n      at TestContext.<anonymous> (file:///C:/Users/TLDR/AppData/Local/Temp/ci-wt-I5eif1/wt/gen-version.test.mjs:90:5)\n      at Test.runInAsyncScope (node:async_hooks:228:14)\n      at Test.run (node:internal/test_runner/test:1118:25)\n      at Test.start (node:internal/test_runner/test:1015:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    errno: 41,\n    code: 'ENOTEMPTY',\n    path: '\\\\\\\\?\\\\C:\\\\Users\\\\TLDR\\\\AppData\\\\Local\\\\Temp\\\\ci-wt-I5eif1\\\\wt\\\\schema',\n    syscall: 'rm'\n  }\n\n[exit 1]"
+    },
+    {
+      "id": "build",
+      "required": true,
+      "status": "passed",
+      "duration_s": 0.6,
+      "log_sha256": "bea3251a18732d9492828074f2387cab00f06fdd12a537c0c384cc1224f8b0c6"
+    },
+    {
+      "id": "secret-scan",
+      "required": true,
+      "status": "passed",
+      "duration_s": 0.2,
+      "log_sha256": "d440a7ab0cd898b1b1745b3657099bc375c0b9a756a82e1654546fdf95cd821d"
+    }
+  ]
+}
