@@ -1,0 +1,22 @@
+{
+  "schema": "analytics-plan/1",
+  "tier": 1,
+  "property": {
+    "domain": "bimpdf.com",
+    "hosts": ["bimpdf.com"],
+    "ga4": "G-SBS99Z1JHX",
+    "posthog": null
+  },
+  "events": {
+    "addin_downloaded": {
+      "stage": "activate",
+      "key_event": true,
+      "sinks": ["ga4"],
+      "params": {
+        "placement": {
+          "enum": ["hero", "try", "footer"]
+        }
+      }
+    }
+  }
+}

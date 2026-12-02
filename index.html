@@ -105,7 +105,7 @@
     <p class="bk-mono bk-muted">a standard PDF that keeps the bim data &mdash; bimpdf.com</p>
     <p class="bk-lead">Exporting a BIM model to PDF normally splits the handoff: the drawing goes in one file and the model data goes somewhere else. bim-pdf keeps both together in a normal PDF that still opens in Acrobat, Bluebeam, or any standard viewer.</p>
     <div class="bk-actions">
-      <a class="bk-button bk-button--primary bk-button--lg" href="/downloads/bim-pdf-addin.zip" download>&#x1F4BE; Download the Revit add-in</a>
+      <a class="bk-button bk-button--primary bk-button--lg" href="/downloads/bim-pdf-addin.zip" download data-addin-placement="hero">&#x1F4BE; Download the Revit add-in</a>
       <a class="bk-button bk-button--lg" href="/spec">Read the spec</a>
     </div>
     <p class="bk-caption">free download &middot; Revit 2025 / 2026 &middot; ~0.7 MB</p>
@@ -147,7 +147,7 @@
     <div>
       <h2>Try it: free Revit add-in</h2>
       <p>See bim-pdf on your own model. The <strong>bim-pdf Revit add-in</strong> adds a <strong>bim-pdf</strong> ribbon tab with an <em>Export</em> button and a live sheet preview &mdash; it writes a normal PDF of your sheets with the bim data sidecars attached: elements, marks, scales, levels and title-block metadata (the v1.0 format below), plus printed schedules as data and &mdash; on any sheet carrying a 3D view &mdash; a live glTF model embedded alongside the flat drawing. Free to use, for <strong>Revit 2025 and 2026</strong>.</p>
-      <a class="bk-button bk-button--primary bk-button--lg" href="/downloads/bim-pdf-addin.zip" download>&#x1F4BE; Download for Revit 2025 / 2026</a>
+      <a class="bk-button bk-button--primary bk-button--lg" href="/downloads/bim-pdf-addin.zip" download data-addin-placement="try">&#x1F4BE; Download for Revit 2025 / 2026</a>
       <p class="bk-caption">Unzip, run <code>Install.ps1</code>, restart Revit, then open the <strong>bim-pdf</strong> ribbon tab and click <strong>Export</strong>. The result opens in any PDF viewer &mdash; and lights up element-by-element in a bim-pdf-aware viewer.</p>
     </div>
   </article>
@@ -262,9 +262,18 @@
   <p><img class="foot-logo" src="/favicon.svg" alt="">bim&middot;pdf &mdash; an open format for AEC PDF data</p>
   <nav class="bk-linkrow" aria-label="Footer">
     <a href="https://bimcli.com">bim-cli</a>
-    <a href="/downloads/bim-pdf-addin.zip" download>Revit add-in</a>
+    <a href="/downloads/bim-pdf-addin.zip" download data-addin-placement="footer">Revit add-in</a>
   </nav>
 </footer>
 
+<script>
+  // Core action (analytics.plan.json): the visitor downloads the free Revit add-in that writes bim-pdf.
+  // GA4 `addin_downloaded` with one enum param, placement = hero | try | footer. No PII.
+  document.querySelectorAll('a[data-addin-placement]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      if (typeof window.gtag === 'function') window.gtag('event', 'addin_downloaded', { placement: a.getAttribute('data-addin-placement') });
+    });
+  });
+</script>
 </body>
 </html>
