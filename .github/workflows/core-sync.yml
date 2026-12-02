@@ -1,3 +1,4 @@
+# standards-allow S4: public repo: free GitHub-hosted runners; no self-hosted runner is registered for it (public-repo allow, ci-base RULES S4)
 name: core-sync
 # Daily (and on demand): refresh vendor/core from the pdfmarkuptool repo's packages/core and open a pin PR when it changed.
 # Needs the repo secret PMT_READ_TOKEN (fine-grained PAT, contents:read on pdfmarkuptool).
