@@ -1,4 +1,5 @@
 Standards gate: `node .standards/check.mjs`; rules in `.standards/RULES.md`.
+Standards drift: `node <standards-kit>/standards.mjs check --json` (fix: `apply`, bump: `upgrade`, rule text: `explain <id>`).
 
 # bimpdf
 

@@ -1,3 +1,4 @@
+# standards-allow S4: public repo: free GitHub-hosted runners; no self-hosted runner is registered for it (public-repo allow, ci-base RULES S4)
 name: ui
 
 # ui.bimpdf.com (worker bimpdf-ui): the generated brand-set page. PRs dry-run the worker (ui-gen fails while the
