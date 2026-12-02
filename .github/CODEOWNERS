@@ -17,3 +17,4 @@ auth/                 @HelloHowAreYouHaveANiceDay
 
 # Repo-local essential scopes (repo-gate 3.0.0 RULES.md: prices, telemetry/privacy, hosting/access, gate config)
 analytics.plan.json   @HelloHowAreYouHaveANiceDay
+privacy*              @HelloHowAreYouHaveANiceDay
