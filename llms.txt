@@ -14,6 +14,15 @@ The bim-pdf Revit add-in exports a Revit sheet to a standard PDF with up to six 
 elements, marks (spatial overlay), scales (real-world calibration), levels, title block, and an
 IFC subset. IFC models map to the same element-class registry via ifc-subset.json.
 
+## Revit PDF export: questions
+- Is there a free Revit PDF export plugin? Yes. The bim-pdf Revit add-in is free and needs no account. It adds a bim-pdf ribbon tab with an Export button and writes a normal PDF of your sheets.
+- Which Revit versions does the PDF export add-in support? Revit 2025 and 2026 only. Revit 2021, 2022, 2023 and 2024 are not supported.
+- How do I export Revit sheets to PDF without a printer prompt? Click Export on the bim-pdf ribbon tab. One dialog shows a live sheet preview, lets you pick sheets or a saved sheet set, and writes either one combined PDF or one PDF per sheet, named by sheet number. It does not use a print driver, so there is no printer prompt to answer.
+- Does the add-in warn about slow sheets? Yes. It warns you about sheets that are slow to export, so you can leave them out or expect a longer run. It drives Revit's own PDF exporter, so it does not change how Revit renders sheets, fonts or file size.
+- Can I export Revit to PDF without opening the model? No. Revit must be open with the project loaded, because the add-in runs inside Revit and uses its exporter.
+- How do I export a PDF from Revit without grid lines or level marks? Use Revit's standard view visibility settings before you export. In the view, open Visibility/Graphics (VV), go to the Annotation Categories tab and clear Grids and Levels, or hide them in the view template. The export follows what the sheet shows.
+- What opens the exported PDF? Any PDF viewer, including Acrobat and Bluebeam. The bim data sidecars ride along inside the file and do not change how it displays.
+
 ## Sidecar documents
 - elements.json -- bim element list + document metadata (anchor for all other sidecars)
 - marks.json -- spatial overlay linking elements to page regions (bbox in PDF points)
