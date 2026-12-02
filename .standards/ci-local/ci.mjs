@@ -8,9 +8,13 @@
 //   sign RECORD     ssh-keygen -Y sign (namespace ci-result@hhay) -> RECORD.sig
 //   publish RECORD  put RECORD + .sig on refs/ci/<tree> (keeps the other hosts' records) and push it
 //   verify          the mechanical check: signatures, tree, toolchain, suites, os_required ("any" or an all-of list)
-//   status          verify, then POST commit status `builder-ci` (the only poster; --dry-run prints the request)
+//   status          verify, then POST commit status `builder-ci` (the only poster; --dry-run prints the request).
+//                   Reads NO reviews (1.6.0): a change under .standards/ci-local is approved only when the trusted caller passes --approved
 //   check-manifest  lint ci/suites.json and the allowed-signers file
 //   init --stack S  copy templates/S.json (node|rust|python-uv|dotnet|static-site) to ci/suites.json (+ ci/scripts/secret-scan.mjs)
+//
+// Suites (1.7.0): each attempt runs with CI_LOCAL_REPORTS=<fresh dir>, CI_LOCAL_SUITE, CI_LOCAL_ATTEMPT. JUnit XML or
+//   Vitest/Playwright JSON written there turns into failed_tests / flaky_tests in the record (optional fields).
 //
 // Envelope with --json: {ok:true,result} | {ok:false,error:{code,message}}.
 // Exit: 0 ok/pass, 1 fail (verify/run red, lint findings), 2 pending (verify: no usable record, a required OS record or
@@ -24,7 +28,7 @@ import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-export const VERSION = '1.3.0';
+export const VERSION = '1.7.0';
 const NS = 'ci-result@hhay';
 const SCHEMA = 'ci-local/1';
 const RECORD_SCHEMA = 'ci-record/1';
@@ -33,6 +37,9 @@ const MANIFEST_PATH = 'ci/suites.json';
 const OS_CLASSES = ['windows', 'linux', 'macos'];
 const FILE_CAP = 3000;
 const CONTEXT = 'builder-ci';
+// 1.5.0 narrowed the gate to the vendored ci-local tree; 1.6.0 reads no reviews: --approved from the trusted caller is the only lift.
+// ci/suites.json, ci/scripts/** and .github/** are ungated here; a dropped suite is shown on the status instead.
+const GATED_PATHS = ['.standards/ci-local'];
 
 class CiError extends Error {
   constructor(code, message, exit = 3) { super(message); this.code = code; this.exit = exit; }
@@ -210,6 +217,144 @@ function toolchainOf(manifest, osClass) {
 
 const recordKey = (tree, toolchain) => sha256(JSON.stringify({ tree, toolchain, ci_local_version: VERSION }));
 
+// ---------- test ids + log tail (1.7.0) ----------
+// Each suite attempt gets a fresh $CI_LOCAL_REPORTS dir. The suite's runners may write JUnit XML (*.xml), a Vitest JSON
+// report or a Playwright JSON report (*.json) there. A failed or retried suite then records, as OPTIONAL fields (schema
+// stays ci-record/1; verifiers ignore fields they do not know): failed_tests / flaky_tests [{id: "<file>::<title path>",
+// project?, error: one line}] capped at TEST_CAP (+ *_omitted count), and log_tail (last TAIL_LINES lines, redacted).
+// No report (or an unreadable one) = log_tail only. Paths are made repo-relative with '/' so hosts agree on ids.
+const TEST_CAP = 50; const ERR_CAP = 200; const TAIL_LINES = 80; const LINE_CAP = 500;
+// The secret-scan template's rules (a test keeps them in step) plus generic auth shapes.
+export const REDACT_RULES = [
+  ['private-key', /-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY(?: BLOCK)?-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY(?: BLOCK)?-----|$)/g],
+  ['aws-access-key', /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g],
+  ['github-token', /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36,}\b|\bgithub_pat_[A-Za-z0-9_]{50,}\b/g],
+  ['slack-token', /\bxox[abprs]-[A-Za-z0-9-]{10,}\b/g],
+  ['google-api-key', /\bAIza[0-9A-Za-z_-]{35}\b/g],
+  ['stripe-live-key', /\b[sr]k_live_[0-9A-Za-z]{20,}\b/g],
+  ['npm-token', /\bnpm_[A-Za-z0-9]{36}\b/g],
+];
+const GENERIC_REDACT = [
+  [/\b((?:Bearer|Basic|token)\s+)(?!\[redacted)[A-Za-z0-9._~+/=-]{8,}/gi, '$1[redacted]'],
+  [/\b((?:password|passwd|secret|token|api[_-]?key|access[_-]?key|private[_-]?key|client[_-]?secret)\w*["']?\s*[=:]\s*)(?!\[redacted)("[^"]*"|'[^']*'|[^\s,;&]+)/gi, '$1[redacted]'],
+];
+export function redact(text) {
+  let s = String(text ?? '');
+  for (const [id, re] of REDACT_RULES) s = s.replace(re, `[redacted:${id}]`);
+  for (const [re, to] of GENERIC_REDACT) s = s.replace(re, to);
+  return s;
+}
+// eslint-disable-next-line no-control-regex
+const stripAnsi = (s) => String(s ?? '').replace(/\u001b\[[0-9;?]*[ -/]*[@-~]|\u001b\][^\u0007]*\u0007/g, '');
+const oneLine = (s) => {
+  const l = stripAnsi(s).split(/\r?\n/).map((x) => x.trim()).find(Boolean) ?? '';
+  const r = redact(l);
+  return r.length > ERR_CAP ? `${r.slice(0, ERR_CAP - 3)}...` : r;
+};
+export function logTail(log, lines = TAIL_LINES) {
+  const all = stripAnsi(log).replace(/\r\n?/g, '\n').split('\n');
+  while (all.length && !all[all.length - 1].trim()) all.pop();
+  // redact a wider window first, so a multi-line key that starts above the tail is still caught
+  const win = redact(all.slice(-lines * 5).join('\n')).split('\n');
+  return win.slice(-lines).map((l) => (l.length > LINE_CAP ? `${l.slice(0, LINE_CAP - 3)}...` : l)).join('\n');
+}
+
+const xmlDecode = (s) => s.replace(/&(lt|gt|amp|quot|apos|#\d+|#x[0-9a-fA-F]+);/g, (m, e) => ({ lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" })[e] ?? (e[1] === 'x' || e[1] === 'X' ? String.fromCodePoint(parseInt(e.slice(2), 16)) : String.fromCodePoint(parseInt(e.slice(1), 10))));
+const xmlAttrs = (s) => { const o = {}; for (const m of s.matchAll(/([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) o[m[1]] = xmlDecode(m[2] ?? m[3]); return o; };
+// JUnit XML (Vitest, Playwright, pytest, nextest, ...): file = testcase file | classname | enclosing testsuite name.
+export function parseJUnit(text) {
+  const out = []; let suite = '';
+  for (const m of text.matchAll(/<testsuite\b([^>]*)>|<testcase\b([^>]*?)(?:\/>|>([\s\S]*?)<\/testcase>)/g)) {
+    if (m[1] !== undefined) { suite = xmlAttrs(m[1]).name ?? ''; continue; }
+    const a = xmlAttrs(m[2]); const body = m[3] ?? '';
+    const f = body.match(/<(failure|error)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/);
+    const fa = f ? xmlAttrs(f[2]) : {};
+    const text2 = f ? xmlDecode((f[3] ?? '').replace(/<!\[CDATA\[|\]\]>/g, '')) : '';
+    out.push({ file: a.file ?? a.classname ?? suite, title: a.name ?? '', outcome: f ? 'failed' : /<skipped\b/.test(body) ? 'skipped' : 'passed', error: f ? (oneLine(text2) ? text2 : (fa.message || fa.type || f[1])) : null });
+  }
+  return out;
+}
+// Playwright JSON: suites[] (file suites) > suites[] (describe) > specs[] > tests[] (one per project) > results[].
+function parsePlaywright(j) {
+  const out = []; const root = j.config?.rootDir;
+  const walk = (s, titles) => {
+    for (const spec of s.specs ?? []) for (const t of spec.tests ?? []) {
+      const res = t.results ?? [];
+      const bad = res.find((r) => r.error && r.status !== 'passed') ?? res.find((r) => r.error || r.errors?.length);
+      const outcome = t.status === 'unexpected' ? 'failed' : t.status === 'flaky' ? 'flaky' : t.status === 'skipped' ? 'skipped' : 'passed';
+      const file = spec.file ?? s.file ?? '';
+      out.push({ file: root && file && !path.isAbsolute(file) ? path.join(root, file) : file, title: [...titles, spec.title].join(' > '), project: t.projectName || undefined, outcome, error: bad?.error?.message ?? bad?.error?.value ?? bad?.errors?.[0]?.message ?? null });
+    }
+    for (const c of s.suites ?? []) walk(c, [...titles, c.title]);
+  };
+  for (const s of j.suites ?? []) walk(s, []); // a top-level suite is the file: its title is not part of the id
+  return out;
+}
+// Vitest (Jest-shaped) JSON: testResults[] {name: abs file, status, message, assertionResults[]}.
+function parseVitestJson(j) {
+  const out = [];
+  for (const tr of j.testResults ?? []) {
+    const as = tr.assertionResults ?? [];
+    for (const a of as) out.push({ file: tr.name, title: [...(a.ancestorTitles ?? []), a.title].filter(Boolean).join(' > '), outcome: a.status === 'failed' ? 'failed' : a.status === 'passed' ? 'passed' : 'skipped', error: a.failureMessages?.find((x) => oneLine(x)) ?? null });
+    if (tr.status === 'failed' && !as.some((a) => a.status === 'failed')) out.push({ file: tr.name, title: '(file)', outcome: 'failed', error: tr.message ?? 'file failed' });
+  }
+  return out;
+}
+function relFile(file, roots) {
+  let f = String(file ?? '').replace(/\\/g, '/');
+  const fold = (x) => (process.platform === 'win32' ? x.toLowerCase() : x);
+  for (const r of roots) if (fold(f).startsWith(`${fold(r)}/`)) return f.slice(r.length + 1);
+  return f.replace(/^\.\//, '');
+}
+const walkFiles = (d) => (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walkFiles(path.join(d, e.name)) : [path.join(d, e.name)])) : []);
+// Read every report under dirs. Returns {reports, failed, flaky, passed:Set<key>} with entries {id, project?, error}.
+export function collectTests(dirs, cwd) {
+  const roots = [...new Set([cwd, realOr(cwd)].map((x) => x.replace(/\\/g, '/').replace(/\/$/, '')))];
+  const seen = new Map(); let reports = 0;
+  for (const f of dirs.flatMap(walkFiles).sort()) {
+    let cases = null;
+    try {
+      const text = fs.readFileSync(f, 'utf8');
+      if (f.endsWith('.xml')) cases = parseJUnit(text);
+      else if (f.endsWith('.json')) { const j = JSON.parse(text); cases = Array.isArray(j?.testResults) ? parseVitestJson(j) : Array.isArray(j?.suites) ? parsePlaywright(j) : null; }
+    } catch { cases = null; } // an unreadable report never breaks the record: the log tail still lands
+    if (!cases) continue;
+    reports++;
+    for (const c of cases) {
+      const id = `${relFile(c.file, roots)}::${c.title}`;
+      const key = `${id}\u0000${c.project ?? ''}`;
+      const prev = seen.get(key);
+      // the worse outcome wins when a test appears twice (two reporters, or a sharded run)
+      const rank = { failed: 3, flaky: 2, passed: 1, skipped: 0 };
+      if (!prev || rank[c.outcome] > rank[prev.outcome]) seen.set(key, { id, project: c.project, outcome: c.outcome, error: c.error });
+    }
+  }
+  const pick = (o) => [...seen.entries()].filter(([, v]) => v.outcome === o).map(([key, v]) => ({ key, id: v.id, ...(v.project ? { project: v.project } : {}), ...(v.error && oneLine(v.error) ? { error: oneLine(v.error) } : {}) }));
+  return { reports, failed: pick('failed'), flaky: pick('flaky'), passed: new Set(pick('passed').map((x) => x.key)) };
+}
+const capList = (list, name) => {
+  const out = {}; const uniq = [...new Map(list.map((x) => [x.key, x])).values()];
+  if (!uniq.length) return out;
+  out[name] = uniq.slice(0, TEST_CAP).map(({ key, ...rest }) => rest); // eslint-disable-line no-unused-vars
+  if (uniq.length > TEST_CAP) out[`${name}_omitted`] = uniq.length - TEST_CAP;
+  return out;
+};
+// The optional record fields for one suite. first/last = collectTests of attempt 1 / the last attempt; log = the log
+// of the attempt that matters (failed: the last; flaky: the first, the one that failed).
+export function testFields({ status, first, last, log }) {
+  const none = { reports: 0, failed: [], flaky: [], passed: new Set() };
+  first = first ?? none; last = last ?? first;
+  if (status === 'failed') {
+    const failed = last.reports ? last.failed : first.failed;
+    const lastFailed = new Set(failed.map((x) => x.key));
+    const healed = last.reports ? first.failed.filter((x) => !lastFailed.has(x.key) && last.passed.has(x.key)) : [];
+    return { ...capList(failed, 'failed_tests'), ...capList([...healed, ...last.flaky], 'flaky_tests'), log_tail: logTail(log) };
+  }
+  if (status === 'flaky') return { ...capList([...first.failed, ...last.flaky], 'flaky_tests'), log_tail: logTail(log) };
+  if (status === 'passed') return capList(last.flaky, 'flaky_tests'); // a runner-internal retry (Playwright retries)
+  return {};
+}
+
 // ---------- args ----------
 function parseArgs(argv) {
   const o = { _: [] };
@@ -306,18 +451,29 @@ function cmdRun(o) {
     const env = { ...process.env };
     for (let n = 0; n < (s.ports ?? 0); n++) env[`CI_PORT_BASE_${n}`] = String(20000 + (parseInt(tree.slice(0, 4), 16) % 300) * 100 + idx * 10 + n);
     const t0 = Date.now(); let log = ''; let ok = false; let attempts = 0;
+    const attemptLogs = []; const reportDirs = [];
     for (; attempts < 2 && !ok; attempts++) {
       ok = true;
+      const rdir = path.join(out, 'reports', s.id, String(attempts + 1));
+      fs.rmSync(rdir, { recursive: true, force: true }); fs.mkdirSync(rdir, { recursive: true });
+      reportDirs.push(rdir);
+      const aenv = { ...env, CI_LOCAL_REPORTS: rdir, CI_LOCAL_SUITE: s.id, CI_LOCAL_ATTEMPT: String(attempts + 1) };
+      let alog = '';
       for (const cmd of s.run) {
-        const r = run(cmd, [], { cwd, shell: true, env, timeout: (s.timeout_min ?? 30) * 60000 });
-        log += `$ ${cmd}\n${r.out}${r.err}\n[exit ${r.code}${r.timedOut ? ' timeout' : ''}]\n`;
+        const r = run(cmd, [], { cwd, shell: true, env: aenv, timeout: (s.timeout_min ?? 30) * 60000 });
+        alog += `$ ${cmd}\n${r.out}${r.err}\n[exit ${r.code}${r.timedOut ? ' timeout' : ''}]\n`;
         if (r.code !== 0) { ok = false; break; }
       }
+      attemptLogs.push(alog); log += alog;
     }
     rec.duration_s = Math.round((Date.now() - t0) / 100) / 10;
     rec.status = ok ? (attempts === 1 ? 'passed' : 'flaky') : 'failed';
     fs.writeFileSync(path.join(out, 'logs', `${s.id}.${osClass}.log`), log);
     rec.log_sha256 = sha256(log);
+    try {
+      const tests = reportDirs.map((d) => collectTests([d], cwd));
+      Object.assign(rec, testFields({ status: rec.status, first: tests[0], last: tests[tests.length - 1], log: rec.status === 'flaky' ? attemptLogs[0] : attemptLogs[attemptLogs.length - 1] }));
+    } catch (e) { if (rec.status !== 'passed') rec.log_tail = logTail(attemptLogs[attemptLogs.length - 1] ?? ''); process.stderr.write(`ci: warning: test ids for ${s.id}: ${e.message}\n`); }
     if (!ok && s.required) failed = true;
     if (!ok && !s.required) rec.status = 'failed';
   });
@@ -342,7 +498,10 @@ function runInScratchCheckout(cwd, sha, o) {
     return { exit: r.code, result: env.result };
   } finally {
     git(cwd, ['worktree', 'remove', '--force', wt]);
-    fs.rmSync(scratch, { recursive: true, force: true });
+    // Windows: a just-exited child or AV scanner can hold a handle briefly (EPERM/EBUSY). Retry, then warn:
+    // a cleanup failure must never replace the run's result.
+    try { fs.rmSync(scratch, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 }); }
+    catch (e) { process.stderr.write(`ci: warning: scratch cleanup failed (${e.code ?? e.message}): ${scratch}\n`); }
   }
 }
 
@@ -466,12 +625,15 @@ export function verifyCore(o, cwd) {
   const mErr = validateManifest(head);
   if (mErr.length) { fail('manifest-invalid', mErr[0]); return done(); }
 
-  // fail closed when CI-relevant files differ from the default branch (label ci-manifest-approved = --approved)
+  // fail closed when the vendored ci-local tree differs from the default branch (needs --approved)
   let defManifest = null;
   if (defRef) {
     try { defManifest = readManifestAt(cwd, defRef); } catch { /* a broken default manifest counts as absent */ }
-    const diff = gitTry(cwd, ['diff', '--name-only', defRef, sha, '--', 'ci', '.standards/ci-local', '.github']);
-    if (diff && !o.approved) fail('manifest-changed', `differs from ${defRef}: ${diff.split('\n').slice(0, 3).join(', ')} (needs the human ci-manifest-approved label)`);
+    const kept = new Set(head.suites.map((s) => s.id));
+    const dropped = (defManifest?.suites ?? []).map((s) => s.id).filter((id) => !kept.has(id));
+    if (dropped.length) summary.suites_dropped = dropped;
+    const diff = gitTry(cwd, ['diff', '--name-only', defRef, sha, '--', ...GATED_PATHS]);
+    if (diff && !o.approved) fail('manifest-changed', `differs from ${defRef}: ${diff.split('\n').slice(0, 3).join(', ')} (needs --approved from the trusted caller)`);
   }
   // os_required: "any" = every verified record counts, one passing record suffices; a list = all-of (each OS needs a record).
   const osSpec = o.os ? [o.os] : (defManifest?.os_required ?? head.os_required);
@@ -510,7 +672,12 @@ export function verifyCore(o, cwd) {
 
   // Records from OSes that do not count are ignored (any-mode: every OS counts).
   const usable = anyMode ? verified : verified.filter((r) => osSpec.includes(r.os));
-  for (const r of usable) summary.records.push({ os: r.os, signer: r.signer, host: r.host, outcome: r.outcome, created: r.created });
+  // 1.7.0: the failing / flaky test ids per suite (when the record has them), so another host can triage without the log
+  const idsBy = (r, f) => Object.fromEntries((r.suites ?? []).filter((s) => Array.isArray(s[f]) && s[f].length).map((s) => [s.id, s[f].map((t) => (t.project ? `${t.id} [${t.project}]` : t.id))]));
+  for (const r of usable) {
+    const ft = idsBy(r, 'failed_tests'); const fl = idsBy(r, 'flaky_tests');
+    summary.records.push({ os: r.os, signer: r.signer, host: r.host, outcome: r.outcome, created: r.created, ...(Object.keys(ft).length ? { failed_tests: ft } : {}), ...(Object.keys(fl).length ? { flaky_tests: fl } : {}) });
+  }
   const missing = anyMode ? [] : osSpec.filter((x) => !usable.some((r) => r.os === x));
   if (!usable.length && !missing.length) waiting.push('no usable record yet');
   for (const r of usable) if (r.outcome !== 'pass') fail('record-failed', `${r.os}: ${r.reason ?? 'outcome fail'}${r.replaced ? ' (replaced by a later record; a failing record for the tree is never out-voted)' : ''}`);
@@ -546,14 +713,16 @@ function cmdVerify(o) {
 }
 
 // ---------- status ----------
-export function statusRequest({ repo, sha, verdict, reasons, missing, waiting = [], tree, apiBase, targetUrl }) {
+export function statusRequest({ repo, sha, verdict, reasons, missing, waiting = [], tree, apiBase, targetUrl, suitesDropped = [] }) {
   const state = { pass: 'success', pending: 'pending', fail: 'failure' }[verdict];
+  const suffix = suitesDropped.length ? `; suites dropped: ${suitesDropped.join(', ')}` : '';
+  const fit = (d, s) => (d.length + s.length > 140 ? `${d.slice(0, Math.max(0, 137 - s.length))}...` : d) + s;
   const desc = verdict === 'pass' ? 'signed records verified' : verdict === 'pending' ? (missing.length ? `waiting for ${missing.join(', ')} record` : waiting[0]) : `${reasons[0].code}: ${reasons[0].detail}`;
   return {
     method: 'POST',
     url: `${apiBase}/repos/${repo}/statuses/${sha}`,
     headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer <GH_TOKEN>', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json', 'User-Agent': `ci-local/${VERSION}` },
-    body: { state, context: CONTEXT, description: desc.length > 140 ? `${desc.slice(0, 137)}...` : desc, target_url: targetUrl ?? `https://github.com/${repo}/tree/refs/ci/${tree}` },
+    body: { state, context: CONTEXT, description: fit(desc, suffix), target_url: targetUrl ?? `https://github.com/${repo}/tree/refs/ci/${tree}` },
   };
 }
 
@@ -565,12 +734,12 @@ async function cmdStatus(o) {
     repo = url.match(/github\.com[:/]([^/]+\/[^/]+?)(?:\.git)?$/)?.[1];
     if (!repo) throw usage('status needs --repo OWNER/REPO');
   }
+  const apiBase = (o['api-base'] ?? process.env.CI_GITHUB_API ?? 'https://api.github.com').replace(/\/$/, '');
+  const token = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN;
   const v = verifyCore(o, cwd);
   const verdict = verdictOf(v);
-  const apiBase = (o['api-base'] ?? process.env.CI_GITHUB_API ?? 'https://api.github.com').replace(/\/$/, '');
-  const req = statusRequest({ repo, sha: v.sha, verdict, reasons: v.reasons, missing: v.pending ?? [], waiting: v.waiting, tree: v.tree, apiBase, targetUrl: o['target-url'] });
+  const req = statusRequest({ repo, sha: v.sha, verdict, reasons: v.reasons, missing: v.pending ?? [], waiting: v.waiting, tree: v.tree, apiBase, targetUrl: o['target-url'], suitesDropped: v.summary.suites_dropped ?? [] });
   if (o['dry-run']) return { exit: 0, result: { dry_run: true, verdict, request: req } };
-  const token = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN;
   if (!token) throw new CiError('no-token', 'status needs GH_TOKEN (or GITHUB_TOKEN) in the environment');
   const res = await fetch(req.url, { method: 'POST', headers: { ...req.headers, Authorization: `Bearer ${token}` }, body: JSON.stringify(req.body) });
   const text = await res.text();
@@ -639,6 +808,8 @@ function humanLine(verb, r) {
   return JSON.stringify(r);
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
+// realpath both sides: on macOS /var is a symlink to /private/var, and node reports the module's real path.
+const realOr = (p) => { try { return fs.realpathSync(p); } catch { return path.resolve(p); } };
+if (process.argv[1] && realOr(process.argv[1]) === realOr(fileURLToPath(import.meta.url))) {
   process.exitCode = await main(process.argv.slice(2));
 }
