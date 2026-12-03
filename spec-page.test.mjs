@@ -55,7 +55,8 @@ test('licence files are present', () => {
 test('sitemap locs and the spec canonical use the final trailing-slash form', () => {
   const r = build()
   assert.equal(r.status, 0, r.stderr)
-  const locs = [...readFileSync('sitemap.xml', 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
+  const sitemap = readFileSync('sitemap.xml', 'utf8')
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
   assert.ok(locs.includes('https://bimpdf.com/spec/'))
   for (const l of locs) assert.ok(l.endsWith('/'), `redirecting loc: ${l}`)
   const html = readFileSync('spec/index.html', 'utf8')
