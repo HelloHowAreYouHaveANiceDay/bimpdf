@@ -1,0 +1,9 @@
+{
+  "schema": "deploy/1",
+  "repo": "bimpdf",
+  "steps": [
+    "cd ui && GITHUB_SHA={sha} npx --yes wrangler@4 deploy",
+    ["node", "ci/scripts/verify-live-version.mjs", "https://ui.bimpdf.com", "{sha}"],
+    "curl -fsS https://ui.bimpdf.com/ | grep -q broadsheet && curl -sI https://ui.bimpdf.com/ | grep -qi '^x-robots-tag: noindex'"
+  ]
+}
