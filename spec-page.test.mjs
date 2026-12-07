@@ -51,3 +51,14 @@ test('licence files are present', () => {
   assert.match(readFileSync('LICENSE-spec', 'utf8'), /Attribution 4\.0 International/)
   assert.ok(existsSync('README.md'))
 })
+
+test('sitemap locs and the spec canonical use the final trailing-slash form', () => {
+  const r = build()
+  assert.equal(r.status, 0, r.stderr)
+  const sitemap = readFileSync('sitemap.xml', 'utf8')
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
+  assert.ok(locs.includes('https://bimpdf.com/spec/'))
+  for (const l of locs) assert.ok(l.endsWith('/'), `redirecting loc: ${l}`)
+  const html = readFileSync('spec/index.html', 'utf8')
+  assert.match(html, /<link rel="canonical" href="https:\/\/bimpdf\.com\/spec\/">/)
+})

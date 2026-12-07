@@ -1,3 +1,6 @@
+# standards-allow S4: public repo: free GitHub-hosted runners; no self-hosted runner is registered for it (public-repo allow, ci-base RULES S4)
+# standards-allow G1: deploy-preview is PR-only and skipped on push, so adding it to ci-ok would fail every main run; debt: split a PR-only aggregate (ci-base warn-only adoption, bimpdf standards bump)
+# standards-allow D2: deploy verifies published schemas inline but not under if: always(); debt: add an always() live-verify step (needs a prod deploy run to exercise, follow-up)
 name: ci
 on:
   push:
@@ -12,7 +15,7 @@ on:
         default: false
 
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
