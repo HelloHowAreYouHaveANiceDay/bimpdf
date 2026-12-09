@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Regenerate apps/bimpdf-site/og-image.png (1200x630) in the amber bim-pdf brand.
+"""Regenerate og-image.png (1200x630) in the amber bim pdf brand.
 
 Mirrors the palette and copy of index.html's hero section (--paper/--amber/--amber-deep,
 the "BIM to PDF" wordmark, the "a standard PDF that keeps the bim data" tagline) so the
 social card matches the live site.
 
 Run:
-    uv run --with Pillow python apps/bimpdf-site/gen-og-image.py
+    uv run --with Pillow python gen-og-image.py
 """
 
 from pathlib import Path
@@ -85,7 +85,7 @@ def main():
     f_tagline = font("consolab.ttf", 28)
     f_url = font("consolab.ttf", 24)
 
-    eyebrow = "OPEN FORMAT \u00b7 bim-pdf v1.0"
+    eyebrow = "OPEN FORMAT \u00b7 bim pdf 1.14"
     tracking = 4
     eyebrow_w = tracked_text_width(draw, eyebrow, f_eyebrow, tracking)
 

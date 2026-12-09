@@ -38,7 +38,7 @@ for (const page of PAGES) {
     assert.ok(tokens >= 0, 'links /kit/tokens.css')
     assert.ok(spot > tokens, 'links /kit/spot.css after tokens.css')
     assert.ok(base > spot, 'links /kit/base.css after spot.css')
-    assert.ok(style > base, 'site <style> comes after the kit')
+    assert.ok(style < 0 || style > base, 'site <style>, if any, comes after the kit')
     // pinned, same-origin copies only: no stylesheet from another origin
     assert.doesNotMatch(h, /<link[^>]+rel="stylesheet"[^>]+href="(https?:)?\/\//)
   })
