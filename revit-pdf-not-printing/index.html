@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revit Not Printing to PDF or Bluebeam? Fixes | bim pdf</title>
+<meta name="description" content="Revit not printing to PDF or Bluebeam? Try cited printer and raster fixes, use native PDF export, or take the no-print-driver route with the free bim pdf add-in.">
+<link rel="canonical" href="https://bimpdf.com/revit-pdf-not-printing/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32">
+<!-- ui-kit: raw-color -- theme-color meta cannot read a CSS variable; this is the dark spot (design/tokens.css) -->
+<meta name="theme-color" content="#C8721E">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bimpdf.com/revit-pdf-not-printing/">
+<meta property="og:title" content="Revit Not Printing to PDF or Bluebeam? Fixes | bim pdf">
+<meta property="og:description" content="Revit not printing to PDF or Bluebeam? Try cited printer and raster fixes, use native PDF export, or take the no-print-driver route with the free bim pdf add-in.">
+<meta property="og:image" content="https://bimpdf.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Revit Not Printing to PDF or Bluebeam? Fixes | bim pdf">
+<meta name="twitter:description" content="Revit not printing to PDF or Bluebeam? Try cited printer and raster fixes, use native PDF export, or take the no-print-driver route with the free bim pdf add-in.">
+<meta name="twitter:image" content="https://bimpdf.com/og-image.png">
+<link rel="stylesheet" href="/kit/tokens.css">
+<link rel="stylesheet" href="/kit/spot.css">
+<link rel="stylesheet" href="/kit/base.css">
+<!-- Google tag (gtag.js): same property as the home page. -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-SBS99Z1JHX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  window['ga-disable-G-SBS99Z1JHX'] = location.hostname !== 'bimpdf.com';
+  gtag('consent', 'default', {
+    analytics_storage: 'denied', ad_storage: 'denied',
+    ad_user_data: 'denied', ad_personalization: 'denied'
+  });
+  function redactUrl(value) {
+    var url = new URL(value);
+    return url.origin + url.pathname;
+  }
+  gtag('js', new Date());
+  gtag('config', 'G-SBS99Z1JHX', { page_location: redactUrl(location.href), page_referrer: document.referrer ? redactUrl(document.referrer) : '' });
+</script>
+</head>
+<body class="bk-page bk-page--reading" data-bk-density="reading">
+<header class="bk-masthead">
+  <nav class="bk-nav" aria-label="Site">
+    <a class="bk-logo" href="/"><img src="/logo.svg" alt="" width="32" height="32"><span class="bk-wordmark">bim pdf</span></a>
+    <a href="/spec/">Spec</a>
+    <a href="/examples/">Examples</a>
+    <a href="/#try">Download</a>
+    <a href="https://github.com/HelloHowAreYouHaveANiceDay/bimpdf">GitHub</a>
+    <a href="https://bimcli.com">bim-cli</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Revit not printing to PDF or Bluebeam?</h1>
+  <p class="bk-lead">If Revit won&rsquo;t print to PDF, match the fix to the symptom: a missing Bluebeam Save As dialog, rotated pages, or blank or missing drawing content. Start with the fixes below, or use Revit&rsquo;s native PDF export to bypass the PDF printer.</p>
+
+  <section aria-labelledby="port-monitor">
+    <h2 id="port-monitor">No Save As dialog: restart the Bluebeam port monitor</h2>
+    <p>For a missing Save As dialog with the Bluebeam PDF Printer, Bluebeam recommends reinstalling the printer and restarting its port monitor:</p>
+    <ol>
+      <li>Open Bluebeam Administrator from Windows with <strong>Run as Administrator</strong>.</li>
+      <li>On the Printer tab, keep <strong>Prompt for file name</strong> and <strong>Open in viewer</strong> selected.</li>
+      <li>Right-click <strong>Reinstall Printer</strong>, choose <strong>Uninstall Printer</strong>, then select <strong>Reinstall Printer</strong>.</li>
+      <li>Under <strong>Port Monitor</strong>, select <strong>Restart</strong>, then select OK.</li>
+    </ol>
+    <p>The monitor requires <code>BBPrint.exe</code> to be running; keep it in Windows startup items. On the next attempt, you may see Save As dialogs from earlier unfinished conversions. Cancel the ones you do not need.</p>
+    <nav class="bk-linkrow" aria-label="Port monitor source">
+      <a href="https://support.bluebeam.com/revu/troubleshooting/save-as-dialog-never-appears-when-creating-pdfs.html">Bluebeam: Save As dialog never appears when creating PDFs</a>
+    </nav>
+  </section>
+
+  <section aria-labelledby="native-export">
+    <h2 id="native-export">Bypass the printer: use Revit&rsquo;s native PDF export</h2>
+    <p>In Revit 2022 or later, use <strong>File &rarr; Export &rarr; PDF</strong> instead of Print. Select the views or sheets, choose the export setup and naming options, pick an output folder, and export. You can combine selected views and sheets into one PDF.</p>
+    <p>This route uses Revit&rsquo;s own PDF exporter rather than the Bluebeam PDF Printer. You can still open the exported PDF in Bluebeam.</p>
+    <nav class="bk-linkrow" aria-label="Native PDF export source">
+      <a href="https://help.autodesk.com/cloudhelp/2026/ENU/Revit-DocumentPresent/files/GUID-773AD069-024B-425E-8B9A-05D5246BDD16.htm">Autodesk: Export a PDF File</a>
+    </nav>
+  </section>
+
+  <section aria-labelledby="raster">
+    <h2 id="raster">Blank pages or missing elements: try raster processing</h2>
+    <p>In Revit&rsquo;s Print Setup dialog, select <strong>Raster Processing</strong> when needed to correct blank pages or missing elements. Shaded and realistic views, shadows, and other graphics effects already cause Revit to use raster processing for the affected views.</p>
+    <p>Raster is not a general speed fix for heavy shading: it can produce larger files and lower quality when zoomed in. Autodesk recommends vector processing for most jobs; reducing shadows or other effects can improve raster performance.</p>
+    <nav class="bk-linkrow" aria-label="Raster processing source">
+      <a href="https://help.autodesk.com/cloudhelp/2026/ENU/Revit-DocumentPresent/files/GUID-EDEA2E5D-6094-4B9D-A4E7-43C95A3E0615.htm">Autodesk: About Vector Processing and Raster Processing</a>
+    </nav>
+  </section>
+
+  <section aria-labelledby="rotation">
+    <h2 id="rotation">Pages rotate when printing to Bluebeam</h2>
+    <p>Bluebeam documents a rotation problem when sheets open in Revu during printing. For Revu 21 Basics or Revu 20 Standard, clear <strong>Open In Viewer</strong> on the Printer tab in Bluebeam Administrator. For Revu 21 Core, Complete or Max, or Revu 20 CAD or eXtreme, Bluebeam recommends creating the PDF through its Revit plugin instead.</p>
+    <nav class="bk-linkrow" aria-label="Page rotation source">
+      <a href="https://support.bluebeam.com/revu/troubleshooting/pages-rotate-bluebeam-pdf-printer.html">Bluebeam: Pages rotate when printing from Revit to the Bluebeam PDF Printer</a>
+    </nav>
+  </section>
+
+  <section aria-labelledby="content">
+    <h2 id="content">Distorted content in an older Revu 20 setup</h2>
+    <p>Bluebeam&rsquo;s Revu 20 article describes distorted, missing or reformatted content caused by Windows 10 cumulative updates. It says that specific issue was resolved by a later Windows update. If your setup matches that case, follow the article&rsquo;s update guidance. This is not a diagnosis for every text or scaling problem.</p>
+    <nav class="bk-linkrow" aria-label="Content issues source">
+      <a href="https://support.bluebeam.com/revu/troubleshooting/content-issues-when-printing-from-revit.html">Bluebeam: Content issues when printing from Revit</a>
+    </nav>
+  </section>
+
+  <section aria-labelledby="no-driver">
+    <h2 id="no-driver">The no-print-driver route: bim pdf for Revit</h2>
+    <p>The free bim pdf add-in supports <strong>Revit 2025 and 2026 only</strong> and needs no account. It drives Revit&rsquo;s own PDF exporter with no print driver or printer prompt, so its export does not depend on the Bluebeam port monitor or printer queue.</p>
+    <p>Keep Revit open with the project loaded. On the bim-pdf ribbon tab, select Export, choose sheets or a saved sheet set, then write one combined PDF or one PDF per sheet. The result opens in standard PDF viewers, including Bluebeam, with bim data sidecars attached.</p>
+    <p>Because the add-in uses Revit&rsquo;s exporter, it does not change how Revit renders sheets or fonts. It does not promise to fix text or scaling bugs inside native PDF export.</p>
+    <div class="bk-actions">
+      <a class="bk-button bk-button--primary" href="/#try">Get the free Revit add-in</a>
+    </div>
+    <p class="bk-caption">Revit 2025 / 2026 &middot; no account &middot; Revit must be open</p>
+  </section>
+</main>
+<footer class="bk-footer">
+  <p><img src="/favicon.svg" alt="" width="16" height="16">bim pdf &mdash; an open format for AEC PDF data</p>
+  <nav class="bk-linkrow" aria-label="Footer">
+    <a href="/spec/">Spec</a>
+    <a href="/examples/">Examples</a>
+    <a href="https://github.com/HelloHowAreYouHaveANiceDay/bimpdf">GitHub</a>
+    <a href="https://bimcli.com">bim-cli</a>
+    <a href="/#try">Revit add-in</a>
+  </nav>
+</footer>
+</body>
+</html>
