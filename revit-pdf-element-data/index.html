@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Export Revit to PDF with Element Data / Properties | bim pdf</title>
+<meta name="description" content="Export Revit to PDF with element data and properties attached: elements, marks, scales, levels and title block. Read the sidecars back with the validator or bim CLI.">
+<link rel="canonical" href="https://bimpdf.com/revit-pdf-element-data/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32">
+<!-- ui-kit: raw-color -- theme-color meta cannot read a CSS variable; this is the dark spot (design/tokens.css) -->
+<meta name="theme-color" content="#C8721E">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bimpdf.com/revit-pdf-element-data/">
+<meta property="og:title" content="Export Revit to PDF with Element Data / Properties | bim pdf">
+<meta property="og:description" content="Export Revit to PDF with element data and properties attached: elements, marks, scales, levels and title block. Read the sidecars back with the validator or bim CLI.">
+<meta property="og:image" content="https://bimpdf.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Export Revit to PDF with Element Data / Properties | bim pdf">
+<meta name="twitter:description" content="Export Revit to PDF with element data and properties attached: elements, marks, scales, levels and title block. Read the sidecars back with the validator or bim CLI.">
+<meta name="twitter:image" content="https://bimpdf.com/og-image.png">
+<link rel="stylesheet" href="/kit/tokens.css">
+<link rel="stylesheet" href="/kit/spot.css">
+<link rel="stylesheet" href="/kit/base.css">
+<!-- Google tag (gtag.js): same property as the home page. -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-SBS99Z1JHX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  window['ga-disable-G-SBS99Z1JHX'] = location.hostname !== 'bimpdf.com';
+  gtag('consent', 'default', {
+    analytics_storage: 'denied', ad_storage: 'denied',
+    ad_user_data: 'denied', ad_personalization: 'denied'
+  });
+  function redactUrl(value) {
+    var url = new URL(value);
+    return url.origin + url.pathname;
+  }
+  gtag('js', new Date());
+  gtag('config', 'G-SBS99Z1JHX', { page_location: redactUrl(location.href), page_referrer: document.referrer ? redactUrl(document.referrer) : '' });
+</script>
+</head>
+<body class="bk-page bk-page--reading" data-bk-density="reading">
+<header class="bk-masthead">
+  <nav class="bk-nav" aria-label="Site">
+    <a class="bk-logo" href="/"><img src="/logo.svg" alt="" width="32" height="32"><span class="bk-wordmark">bim pdf</span></a>
+    <a href="/spec/">Spec</a>
+    <a href="/examples/">Examples</a>
+    <a href="/#try">Download</a>
+    <a href="https://github.com/HelloHowAreYouHaveANiceDay/bimpdf">GitHub</a>
+    <a href="https://bimcli.com">bim-cli</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Export Revit to PDF with element data</h1>
+  <p class="bk-lead">Keep element properties with the drawing. The free bim pdf Revit add-in exports sheets to a standard PDF with structured JSON sidecars attached, so the drawing and its data travel in one file.</p>
+  <p>The file opens in any PDF viewer, including Acrobat and Bluebeam. Tools that understand bim pdf can read the attached element data; an ordinary PDF viewer displays the drawing.</p>
+  <div class="bk-actions">
+    <a class="bk-button bk-button--primary" href="/#try">Get the free Revit add-in</a>
+  </div>
+  <p class="bk-caption">Revit 2025 and 2026 only &middot; no account required</p>
+
+  <section aria-labelledby="export">
+    <h2 id="export">Export sheets with their data</h2>
+    <ol>
+      <li>Install the bim pdf add-in for Revit 2025 or 2026.</li>
+      <li>Open Revit with the project loaded. On the <strong>bim-pdf</strong> ribbon tab, select <strong>Export</strong>.</li>
+      <li>Use the live sheet preview to choose sheets or a saved sheet set.</li>
+      <li>Export one combined PDF or one PDF per sheet, named by sheet number.</li>
+    </ol>
+    <p>The add-in drives Revit&rsquo;s own PDF exporter without a print driver or printer prompt. It follows the sheet&rsquo;s appearance; the bim data is carried in attachments.</p>
+  </section>
+
+  <section aria-labelledby="data">
+    <h2 id="data">Which element properties and sheet data ride along?</h2>
+    <p>The export supports up to six bim sidecars. In spec 1.14, <code>elements.json</code> is the required anchor; the other sidecars are optional. Inspect the attachments in your exported file to see which data it contains.</p>
+    <div class="bk-table-wrap" role="region" aria-label="Export sidecars and their data" tabindex="0">
+      <table>
+        <thead><tr><th>Attachment</th><th>Data carried</th></tr></thead>
+        <tbody>
+          <tr><td><code>elements.json</code></td><td>Element list with class, label and provenance, plus document metadata.</td></tr>
+          <tr><td><code>marks.json</code></td><td>Links element IDs to page regions, with bounding boxes in PDF points.</td></tr>
+          <tr><td><code>scales.json</code></td><td>Page calibration and view placements, mapping PDF points to real-world units.</td></tr>
+          <tr><td><code>levels.json</code></td><td>Building level names and elevations.</td></tr>
+          <tr><td><code>titleblock.json</code></td><td>Sheet metadata and structured sheet-info blocks for zoning, legends, notes and area tabulations.</td></tr>
+          <tr><td><code>ifc-subset.json</code></td><td>Optional raw IFC entity subset for cross-tool interoperability; omitted when unavailable.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>This is structured data defined by the sidecar schemas, rather than a promise that every Revit parameter is exported. The add-in also carries printed schedules as data. Check an export against the specification and examples for the fields your workflow needs.</p>
+    <nav class="bk-linkrow" aria-label="Data reference">
+      <a href="/spec/">Read spec 1.14</a>
+      <a href="/examples/">Inspect synthetic example files</a>
+    </nav>
+  </section>
+
+  <section aria-labelledby="read-back">
+    <h2 id="read-back">Read the element data back out</h2>
+    <p>In the public bimpdf repository, use the standalone validator with Node 20 or later, without an install:</p>
+    <pre><code>node validator/bimpdf-validate.mjs file.bim.pdf</code></pre>
+    <p>In the bim CLI, <code>bim pdf list</code> lists sidecars, <code>bim pdf extract</code> extracts them, and <code>bim pdf validate</code> validates them. Use the extracted JSON when you need the element records rather than just the printed drawing.</p>
+    <nav class="bk-linkrow" aria-label="Read-back tools">
+      <a href="https://github.com/HelloHowAreYouHaveANiceDay/bimpdf">Get the public validator</a>
+      <a href="https://bimcli.com">Get the bim CLI</a>
+    </nav>
+  </section>
+
+  <section aria-labelledby="viewer">
+    <h2 id="viewer">What opens the exported PDF?</h2>
+    <p>Any PDF viewer can open the drawing. The sidecars use PDF attachments, so recipients can view the sheets without installing the add-in. The bim CLI also offers <code>bim pdfv open</code> to open the pdfv viewer with a bim element overlay.</p>
+    <p>On sheets carrying a 3D view, the add-in embeds a glTF model alongside the flat drawing. That is a separate attachment, not PRC/U3D content rendered by Acrobat.</p>
+  </section>
+
+  <section aria-labelledby="cli">
+    <h2 id="cli">Need the command-line export route?</h2>
+    <p>This page covers the add-in and the data inside the PDF. For CLI export instructions or batch workflows, use the bim CLI guides.</p>
+    <nav class="bk-linkrow" aria-label="CLI export guides">
+      <a href="https://bimcli.com/revit-pdf-export/">Revit PDF export with the CLI</a>
+      <a href="https://bimcli.com/revit-pdf-batch-export/">Batch Revit PDF export with the CLI</a>
+    </nav>
+  </section>
+</main>
+<footer class="bk-footer">
+  <p><img src="/favicon.svg" alt="" width="16" height="16">bim pdf &mdash; an open format for AEC PDF data</p>
+  <nav class="bk-linkrow" aria-label="Footer">
+    <a href="/spec/">Spec</a>
+    <a href="/examples/">Examples</a>
+    <a href="https://github.com/HelloHowAreYouHaveANiceDay/bimpdf">GitHub</a>
+    <a href="https://bimcli.com">bim-cli</a>
+    <a href="/#try">Revit add-in</a>
+  </nav>
+</footer>
+</body>
+</html>

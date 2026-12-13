@@ -63,6 +63,7 @@ produce or consume bim-pdf.
 - bim pdfv open -- open in the pdfv viewer with bim element overlay
 
 ## Links
+- Export Revit to PDF with element data and properties: https://bimpdf.com/revit-pdf-element-data/
 - Revit not printing to PDF or Bluebeam troubleshooting: https://bimpdf.com/revit-pdf-not-printing/
 - Spec: https://bimpdf.com/spec
 - Tools: https://bimcli.com (no account required)

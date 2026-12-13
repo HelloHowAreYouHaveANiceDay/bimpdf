@@ -11,7 +11,12 @@ import { fileURLToPath } from 'node:url'
 const appPath = fileURLToPath(new URL('.', import.meta.url))
 // pinned to Broadsheet 1.0.0 (design/vendor/broadsheet/1.0.0, from ui.bimisland.com/kit/1.0.0/)
 const kitPath = join(appPath, 'design/vendor/broadsheet/1.0.0')
-const PAGES = ['index.html', '404.html', 'revit-pdf-not-printing/index.html']
+const PAGES = [
+  'index.html',
+  '404.html',
+  'revit-pdf-not-printing/index.html',
+  'revit-pdf-element-data/index.html',
+]
 
 const read = (f) => readFileSync(join(appPath, f), 'utf8')
 const tokensCss = readFileSync(join(kitPath, 'tokens.css'), 'utf8')
