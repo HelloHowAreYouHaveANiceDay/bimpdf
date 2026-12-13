@@ -15,17 +15,20 @@ Static spec site for bimpdf.com, deployed as the Cloudflare Worker `bim-pdf-work
 - Deploy: `ci.yml` deploy job, `workflow_dispatch` with `deploy=true` on main (push-deploy on main since the pdf-bim strip PR, PLAN S6). Rollback: `npx wrangler rollback`.
 - CI runs on GitHub-hosted runners (`ubuntu-latest`) only; `core-sync.yml` is dispatch-only and never runs on `pull_request`.
 - `ui/` = worker `bimpdf-ui` (ui.bimpdf.com): the generated brand-set page (Broadsheet 1.0.0 + the bimpdf spot, from `design/`) built by `.standards/ui-kit/ui-gen.mjs`; `.github/workflows/ui.yml` (ubuntu-latest) dry-runs it on PRs and deploys on main. The custom domain is attached once by the coordinator (see `ui/README.md`).
-Before editing, read `.standards/RULES.md`, then `.standards/CONTEXT.md` and applicable local policies. Before handoff, run `node .standards/check.mjs`.
+  Before editing, read `.standards/RULES.md`, then `.standards/CONTEXT.md` and applicable local policies. Before handoff, run `node .standards/check.mjs`.
 
 <!-- kit:sdlc-docs begin -->
 <!-- Managed by the standards kit (sdlc-docs). Do not edit; append notes below the end marker. -->
+
 ## Docs of record
+
 - README.md: what this is and how to run it.
 - docs/specs/NNNN-slug.md: high-level specs (draft | approved | done).
 - docs/decisions/NNNN-slug.md: decisions made after a spec was approved. Append-only.
 - Current state: spec front matter + git log/tags + the configured tracker. There is no STATUS.md.
 
 ## Rules
+
 - Before implementation or review, read `.standards/sdlc-docs/testing.md`. Keep repo-specific test commands here, not a copy of that policy.
 - Before writing an issue or PR, read `.standards/sdlc-docs/writing.md`; also read it before a factory result handoff. Examples are optional in `.standards/sdlc-docs/writing-examples.md`. In headless factory runs, put rationale and actual verification in the permitted result fields, not a code-host write.
 - Tasks use the repo's configured tracker. Preserve required `Spec: docs/specs/NNNN-slug.md@vN (AC ids)` references; use `none (<reason>)` only where that workflow permits it.
@@ -38,4 +41,5 @@ Before editing, read `.standards/RULES.md`, then `.standards/CONTEXT.md` and app
 - Never set a spec to approved, never change appetite, never edit an approved spec's body.
 - A docs/decisions/ file only for a choice that outlives the PR or cuts a [nice] AC (never copy a spec's Decided list); routine choices are one line in the PR body.
 - New spec/ADR ids: next free number at PR time; rename on conflict.
+
 <!-- kit:sdlc-docs end -->
