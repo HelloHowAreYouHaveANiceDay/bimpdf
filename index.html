@@ -190,6 +190,9 @@
   <h2>Exporting Revit and IFC BIM Data to PDF</h2>
   <p>Revit's built-in PDF export produces a flat drawing with no element data. The bim pdf Revit add-in fills that gap: it exports a normal Revit sheet to PDF while attaching bim elements -- walls, columns, doors, slabs, and more -- as structured JSON sidecars in the same file.</p>
   <p>Each element carries its class (from the v1.0 registry), label, level, and mark. A spatial overlay (marks.json) links every element to its bounding box on the sheet, so downstream tools can query "which wall is at this location" without re-parsing geometry after they extract the sidecars.</p>
+  <nav class="bk-linkrow" aria-label="Element data guide">
+    <a href="/revit-pdf-element-data/">Revit PDF element data</a>
+  </nav>
   <p>IFC models map to the same element-class registry. The optional ifc-subset.json sidecar carries raw IFC entity data alongside the normalized elements.json anchor, enabling cross-tool interoperability without requiring a separate file format or container.</p>
   <h3>bim revit export PDF with data</h3>
   <p>The <code>bim revit export</code> command (and the matching Revit add-in button) produces a bim pdf in one step: a compliant PDF sheet with up to six bim sidecars embedded -- elements, marks, scales, levels, title block, and IFC subset.</p>
@@ -221,6 +224,9 @@
 
   <section id="revit-pdf-export-faq">
   <h2>Revit PDF export: questions</h2>
+  <nav class="bk-linkrow" aria-label="Revit PDF troubleshooting guide">
+    <a href="/revit-pdf-not-printing/">Revit PDF not printing</a>
+  </nav>
   <h3>Is there a free Revit PDF export plugin?</h3>
   <p>Yes. The bim pdf Revit add-in is free and needs no account. It adds a bim-pdf ribbon tab with an Export button and writes a normal PDF of your sheets.</p>
   <h3>Which Revit versions does the PDF export add-in support?</h3>

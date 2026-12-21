@@ -40,6 +40,7 @@
   <tr><td><a href="/examples/core-minimal.bim.pdf">core-minimal.bim.pdf</a></td><td><code>core</code></td><td>One blank page, the XMP label, <code>/Extensions</code>, and four attachments (<code>elements.json</code>, <code>levels.json</code>, <code>marks.json</code>, <code>README-agent.md</code>).</td></tr>
   <tr><td><a href="/examples/drawing-sheet.bim.pdf">drawing-sheet.bim.pdf</a></td><td><code>drawing</code>, <code>archival: pdfa-3b</code></td><td>Two sheets with page labels, outlines, a scaled viewport (<code>/VP</code> with <code>/Measure</code>), annotation <code>/NM</code> ids, and the sidecars they must agree with. Passes veraPDF as PDF/A-3b.</td></tr>
   </tbody></table></div>
+  <p>Troubleshooting guide: <a href="/revit-pdf-not-printing/">Revit PDF not printing</a>.</p>
   <h2>Validate a file</h2>
   <p>The validator is Node 20 or newer with no install step. Get the <a href="https://github.com/HelloHowAreYouHaveANiceDay/bimpdf">repository</a> and run it on a file:</p>
   <pre><code>node validator/bimpdf-validate.mjs your-file.bim.pdf</code></pre>
