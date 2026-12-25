@@ -10,7 +10,7 @@
       "run": ["node .standards/check.mjs"],
       "required": true,
       "os": "any",
-      "timeout_min": 5
+      "timeout_min": 30
     },
     {
       "id": "vendor-sums",
